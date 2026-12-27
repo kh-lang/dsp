@@ -1,0 +1,9 @@
+*.asv
+*.m~
+/audio/*.mat
+/audio/*.dat
+/audio/music.mp3
+/voice_*.wav
+/*_filtered.wav
+/step*_results.csv
+/数字信号处理课程设计*.pdf
