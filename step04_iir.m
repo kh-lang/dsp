@@ -7,6 +7,7 @@ iirOut = zeros(N,2);
 types = {'low','stop'};
 titles = ["巴特沃斯低通","巴特沃斯带阻"];
 figure(5); clf
+set(gcf,'Name',char(cfg.label))
 tiledlayout(2,1,'TileSpacing','compact');
 for j = 1:2
     %% 2. 以奈奎斯特频率归一化，带阻变换会使原型阶数翻倍
@@ -56,7 +57,7 @@ for j = 1:2
     iirOut(:,j) = y(lag(j)+(1:N));
 end
 
-%% 3. 使用 Step03 的原始音乐作参考
+%% 3. 使用 Step03 的原始音频作参考
 iirWhite = iirOut(:,1);
 iirTone = iirOut(:,2);
 snrIIR = snrRef(iirOut);
@@ -64,6 +65,7 @@ playGain = 1/max(1,max(abs([x inputs out iirOut]),[],'all'));
 disp(table(["白噪声";"单频干扰"],firOrder',iirOrder',lag',snrIn',snrOut',snrIIR',...
     'VariableNames',{'Noise','FIR_order','IIR_order','IIR_lag','Input_dB','FIR_dB','IIR_dB'}))
 figure(6); clf
+set(gcf,'Name',char(cfg.label))
 tiledlayout(2,2,'TileSpacing','compact')
 for j = 1:2
     pair = [inputs(:,j) iirOut(:,j)];

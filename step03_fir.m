@@ -1,6 +1,11 @@
 %% 1. 读取 Step02 的同一组实验数据
 rootDir = fileparts(mfilename('fullpath'));
-load(fullfile(rootDir,'audio','noisy_data.mat'),'x','Fs','yWhite','yTone','toneHz','snrDb');
+cfg = experiment_source();
+if ~isfile(cfg.cache)
+    run(fullfile(rootDir,'step02_noise.m'));
+end
+load(cfg.cache,'x','Fs','yWhite','yTone','toneHz','snrDb');
+fprintf('%s | Fs = %d Hz | 输入 %g dB | 单频 %g Hz\n',cfg.label,Fs,snrDb,toneHz);
 N = numel(x);
 t = (0:N-1)'/Fs;
 inputs = [yWhite yTone];
@@ -14,6 +19,7 @@ As = 60;                        % 最小阻带衰减，dB
 out = zeros(N,2);
 delay = zeros(1,2);
 figure(3); clf
+set(gcf,'Name',char(cfg.label))
 tiledlayout(2,1,'TileSpacing','compact');
 for j = 1:2
     F = edges{j};
@@ -62,6 +68,7 @@ playGain = 1/max(1,max(abs([x inputs out]),[],'all'));
 
 %% 4. 对比波形与频谱，单频组放大 2000 Hz 附近
 figure(4); clf
+set(gcf,'Name',char(cfg.label))
 tiledlayout(2,2,'TileSpacing','compact');
 f = (0:floor(N/2))'*Fs/N;
 for j = 1:2

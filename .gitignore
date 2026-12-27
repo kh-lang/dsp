@@ -6,4 +6,6 @@
 /voice_*.wav
 /*_filtered.wav
 /step*_results.csv
+/results/aishell/
+/results/music/
 /数字信号处理课程设计*.pdf

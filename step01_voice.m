@@ -1,12 +1,9 @@
-%% 1. "music" 音乐，"aishell" 普通话，"demo" 示例，"record" 录音，"mine" 选择 WAV
-source = "music";
+%% 1. 默认跟随 experiment_source.m；单独练习可选 "demo"、"record" 或 "mine"
+source = "shared";
 playAudio = usejava('desktop');
-if source == "music"
-    file = fullfile(fileparts(mfilename('fullpath')),'audio','music.wav');
-elseif source == "aishell"
-    % AISHELL-1 普通话录音，取自 WeNet 测试样本
-    % https://github.com/wenet-e2e/wenet/blob/main/test/resources/aishell-BAC009S0724W0121.wav
-    file = fullfile(fileparts(mfilename('fullpath')),'audio','aishell-BAC009S0724W0121.wav');
+if source == "shared"
+    cfg = experiment_source();
+    file = cfg.file;
 elseif source == "demo"
     file = fullfile(matlabroot,'toolbox','dsp','dsp','samples','speech_dft.wav');
 elseif source == "record"
@@ -58,6 +55,9 @@ end
 %% 3. 对照两张图。试着把 fMax 改为 4000，再只运行这一节
 fMax = Fs/2;
 figure(1); clf
+[~,clipName] = fileparts(file);
+if source == "shared", clipName = cfg.label; end
+set(gcf,'Name',char(clipName))
 tiledlayout(2,1);
 nexttile
 plot(t,x); grid on
@@ -66,3 +66,4 @@ nexttile
 plot(f,A); grid on
 xlim([0 min(fMax,Fs/2)])
 xlabel('频率 (Hz)'); ylabel('幅值'); title('原始音频的单边幅度谱')
+sgtitle(sprintf('%s  |  %d Hz  |  %.3f s',clipName,Fs,N/Fs),'Interpreter','none')

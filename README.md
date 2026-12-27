@@ -14,13 +14,15 @@ step07_gui
 
 ## 复现实验
 
+在 MATLAB 命令窗口运行 `run_steps`，一次生成 Figure 1～8。默认音源为普通话。如需切换，在 [experiment_source.m](experiment_source.m) 中将 `source = "aishell";` 改为 `source = "music";`，保存后重新运行 `run_steps`。Step07 界面独立选音源。
+
 1. `step01_voice.m` 查看原始波形和频谱。可选的 demo 模式需要本机安装对应的 DSP System Toolbox 示例音频。
-2. `step02_noise.m` 默认读取音乐样本，生成 `audio/noisy_data.mat`。首次运行后续脚本前需执行这一步。
+2. `step02_noise.m` 按当前音源生成 `noisy_data.mat`。修改信噪比或单频频率后应重新执行此步。
 3. `step03_fir.m` 和 `step04_iir.m` 设计滤波器、补偿延时并计算信噪比。
 4. `step05_compare.m` 比较阶数、耗时、原声变化与残余噪声，输出 `step05_results.csv`。
 5. `step06_sweep.m` 在 0 至 45 dB 范围内逐级改变输入信噪比，输出 `step06_results.csv`。
 
-Step01 的音源选择与 Step02 独立。要用普通话进行批量实验，请在 Step02 中把 music.wav 换为下方普通话文件名并重新运行 Step02。
+缓存和结果表分别保存在 `results/aishell/`（普通话）和 `results/music/`（音乐）。Step01 中额外的录音和选文件模式仅用于单步练习。
 
 ## 样本来源
 

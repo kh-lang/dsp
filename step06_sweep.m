@@ -5,6 +5,7 @@ baseNoise = inputs-x;
 noiseNames = ["白噪声低通","单频带阻"];
 batch = cell(2,1);
 figure(8); clf
+set(gcf,'Name',char(cfg.label))
 tiledlayout(2,2,'TileSpacing','compact')
 for j = 1:2
     % 与 Step02 使用同一条噪声序列。幅值比对应 20*log10
@@ -49,4 +50,4 @@ for j = 1:2
     end
 end
 sweepResults = vertcat(batch{:});
-writetable(sweepResults,fullfile(rootDir,'step06_results.csv'),'Encoding','UTF-8');
+writetable(sweepResults,fullfile(cfg.folder,'step06_results.csv'),'Encoding','UTF-8');

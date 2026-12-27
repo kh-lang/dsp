@@ -1,8 +1,8 @@
 %% 1. 加噪实验参数
 snrDb = 10;
 toneHz = 2000;
-rootDir = fileparts(mfilename('fullpath'));
-[raw,Fs] = audioread(fullfile(rootDir,'audio','music.wav'));
+cfg = experiment_source();
+[raw,Fs] = audioread(cfg.file);
 x = mean(raw,2);  % 与 step01 的频谱分析一致，左右声道取平均
 N = length(x);
 t = (0:N-1)'/Fs;
@@ -21,11 +21,12 @@ yTone  = x + nTone;
 measured = 10*log10(mean(x.^2)./mean(([yWhite yTone]-x).^2,1));
 fprintf('White SNR = %.3f dB, Tone SNR = %.3f dB\n',measured);
 assert(all(abs(measured-snrDb)<1e-6),'实测信噪比与设定不一致');
-save(fullfile(rootDir,'audio','noisy_data.mat'),'x','Fs','yWhite','yTone','snrDb','toneHz');
+if ~isfolder(cfg.folder), mkdir(cfg.folder); end
+save(cfg.cache,'x','Fs','yWhite','yTone','snrDb','toneHz');
 
 %% 3. 每一列是一段录音。统一坐标范围，便于比较
 signals = [x yWhite yTone];
-labels = ["原始音乐", "高斯白噪声 + 音乐", sprintf('%g Hz 单频干扰 + 音乐',toneHz)];
+labels = ["原始"+cfg.label, "高斯白噪声 + "+cfg.label, sprintf('%g Hz 单频干扰 + %s',toneHz,cfg.label)];
 k = (0:floor(N/2))';
 f = k*Fs/N;
 X = fft(signals,[],1);
@@ -36,6 +37,7 @@ A(inside,:) = 2*A(inside,:);
 AdB = 20*log10(max(A,1e-7));
 peak = 1.05*max(abs(signals(:)));
 figure(2); clf
+set(gcf,'Name',char(cfg.label))
 tiledlayout(3,2,'TileSpacing','compact');
 for j = 1:3
     nexttile
@@ -50,7 +52,7 @@ for j = 1:3
         xline(toneHz,'--',sprintf('%g Hz',toneHz));
     end
 end
-sgtitle(sprintf('音乐与两种加噪结果  |  输入信噪比 %g dB',snrDb))
+sgtitle(sprintf('%s与两种加噪结果  |  输入信噪比 %g dB',cfg.label,snrDb))
 % 试听时统一缩放，避免强噪声超出播放范围
 playGain = 1/max(1,peak);
 % 分别执行 sound(playGain*x,Fs)、sound(playGain*yWhite,Fs)、sound(playGain*yTone,Fs)

@@ -37,8 +37,9 @@ result = table(["白噪声";"单频干扰";"白噪声";"单频干扰"], ...
     'VariableNames',{'Noise','Filter','Order','NominalMultPerSample','ShiftSamples', ...
     'Input_dB','Output_dB','Gain_dB','Time_ms','CleanChange_pct','ResidualNoise_pct'});
 disp(result)
-writetable(result,fullfile(rootDir,'step05_results.csv'),'Encoding','UTF-8');
+writetable(result,fullfile(cfg.folder,'step05_results.csv'),'Encoding','UTF-8');
 figure(7); clf
+set(gcf,'Name',char(cfg.label))
 tiledlayout(2,2,'TileSpacing','compact')
 values = {orders,elapsedMs,gainDb,[musicError(2,:);noiseLeft(2,:)]};
 headings = ["滤波器阶数","整段滤波耗时 (ms)","信噪比改善量 (dB)","单频组：相对原声的 RMS (%)"];
