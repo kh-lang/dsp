@@ -5,7 +5,7 @@ iirOrder = zeros(1,2);
 lag = zeros(1,2);
 iirOut = zeros(N,2);
 types = {'low','stop'};
-titles = ["巴特沃斯低通","巴特沃斯带阻"];
+titles = noiseLabels + " · " + ["巴特沃斯低通","巴特沃斯带阻"];
 figure(5); clf
 set(gcf,'Name',char(cfg.label))
 tiledlayout(2,1,'TileSpacing','compact');
@@ -69,16 +69,19 @@ set(gcf,'Name',char(cfg.label))
 tiledlayout(2,2,'TileSpacing','compact')
 for j = 1:2
     pair = [inputs(:,j) iirOut(:,j)];
-    nexttile
+    axTime = nexttile;
     plot(t,pair); grid on; axis tight; legend('滤波前','滤波后')
     xlabel('时间 (s)'); ylabel('幅值')
-    title(sprintf('%s，输出 SNR %.2f dB',titles(j),snrIIR(j)))
+    axTime.TitleHorizontalAlignment = 'left';
+    title(titles(j))
+    subtitle(sprintf('时域波形 · 输出 SNR %.2f dB',snrIIR(j)))
     amp = abs(fft(pair))/N;
     amp = amp(1:numel(f),:);
     amp(mid,:) = 2*amp(mid,:);
-    nexttile
+    axFreq = nexttile;
     plot(f,20*log10(max(amp,1e-8))); grid on; ylim([-150 0])
     if j==1, xlim([0 Fs/2]); else, xlim(toneHz+[-600 600]); end
-    title('单边幅度谱'); xlabel('频率 (Hz)'); ylabel('幅度 (dB)')
+    axFreq.TitleHorizontalAlignment = 'left';
+    title(noiseLabels(j) + " · 单边幅度谱"); xlabel('频率 (Hz)'); ylabel('幅度 (dB)')
     legend('滤波前','滤波后')
 end

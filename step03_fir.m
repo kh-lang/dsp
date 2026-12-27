@@ -9,7 +9,9 @@ fprintf('%s | Fs = %d Hz | 输入 %g dB | 单频 %g Hz\n',cfg.label,Fs,snrDb,ton
 N = numel(x);
 t = (0:N-1)'/Fs;
 inputs = [yWhite yTone];
-names = ["白噪声：低通 FIR","单频干扰：带阻 FIR"];
+% 与 inputs 的两列逐一对应，Step04 沿用这一组标签。
+noiseLabels = ["高斯白噪声", sprintf('%g Hz 单频干扰',toneHz)];
+names = noiseLabels + " · " + ["FIR 低通","FIR 带阻"];
 
 %% 2. 每对相邻的通带、阻带边界之间是过渡带，单位 Hz
 edges = {[3400 4000], toneHz + [-200 -50 50 200]};
@@ -66,7 +68,7 @@ playGain = 1/max(1,max(abs([x inputs out]),[],'all'));
 % 依次试听 sound(playGain*yWhite,Fs) 和 sound(playGain*firWhite,Fs)
 % 单频组用 sound(playGain*yTone,Fs) 和 sound(playGain*firTone,Fs)
 
-%% 4. 对比波形与频谱，单频组放大 2000 Hz 附近
+%% 4. 对比波形与频谱，单频组放大干扰频率附近
 figure(4); clf
 set(gcf,'Name',char(cfg.label))
 tiledlayout(2,2,'TileSpacing','compact');
@@ -74,17 +76,20 @@ f = (0:floor(N/2))'*Fs/N;
 for j = 1:2
     fprintf('SNR %d: %.3f -> %.3f dB (%+.3f dB)\n',j,snrIn(j),snrOut(j),snrOut(j)-snrIn(j));
     pair = [inputs(:,j) out(:,j)];
-    nexttile
+    axTime = nexttile;
     plot(t,pair); grid on; axis tight
-    title(sprintf('%s，输出 SNR %.2f dB',names(j),snrOut(j)))
+    axTime.TitleHorizontalAlignment = 'left';
+    title(names(j))
+    subtitle(sprintf('时域波形 · 输出 SNR %.2f dB',snrOut(j)))
     xlabel('时间 (s)'); ylabel('幅值'); legend('滤波前','滤波后')
     amp = abs(fft(pair))/N;
     amp = amp(1:numel(f),:);
     mid = f>0 & f<Fs/2;
     amp(mid,:) = 2*amp(mid,:);
-    nexttile
+    axFreq = nexttile;
     plot(f,20*log10(max(amp,1e-8))); grid on; ylim([-150 0])
     if j==1, xlim([0 Fs/2]); else, xlim(toneHz+[-600 600]); end
-    title('单边幅度谱'); xlabel('频率 (Hz)'); ylabel('幅度 (dB)')
+    axFreq.TitleHorizontalAlignment = 'left';
+    title(noiseLabels(j) + " · 单边幅度谱"); xlabel('频率 (Hz)'); ylabel('幅度 (dB)')
     legend('滤波前','滤波后')
 end
